@@ -1,0 +1,10 @@
+# Sistema de Gestión de Biblioteca
+
+Proyecto desarrollado en .NET 10 para la Evaluación Aplicativa N.º 3.
+
+![CI](https://github.com/JhonBayro07/biblioteca-Liza/actions/workflows/ci.yml/badge.svg)
+
+## Reglas de Negocio
+- Préstamos con límite de 3 por usuario.
+- Plazo de 15 días.
+- Multa de 2 soles por día de retraso.
