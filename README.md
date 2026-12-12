@@ -21,3 +21,4 @@ Proyecto desarrollado en .NET 10 para la Evaluación Aplicativa N.º 3.
  main
 - Issue #3: Devoluciones y multas completadas.
 - Issue #4: CI configurado.
+- Issue #5: Pruebas de préstamo agregadas.
