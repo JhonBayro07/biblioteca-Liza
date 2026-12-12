@@ -1,0 +1,14 @@
+﻿@model IEnumerable<Biblioteca.Web.Models.Libro>
+@{
+    ViewData["Title"] = "Libros";
+}
+<h2>Listado de Libros</h2>
+<table class="table">
+    <thead><tr><th>Título</th><th>Autor</th><th>Disponibles</th></tr></thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr><td>@item.Titulo</td><td>@item.Autor</td><td>@item.EjemplaresDisponibles</td></tr>
+        }
+    </tbody>
+</table>
