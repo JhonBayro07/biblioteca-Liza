@@ -24,3 +24,4 @@ Proyecto desarrollado en .NET 10 para la Evaluación Aplicativa N.º 3.
 - Issue #5: Pruebas de préstamo agregadas.
 - Issue #6: Pruebas de multa agregadas.
 - Issue #7: Vistas Razor creadas.
+- Issue #8: README y badge agregados.
