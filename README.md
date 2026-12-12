@@ -15,3 +15,4 @@ Proyecto desarrollado en .NET 10 para la Evaluación Aplicativa N.º 3.
 - Multa de 2 soles por día de retraso.
 - Issue #1: Listado de libros implementado
  main
+- Issue #2: Lógica de préstamos completada.
