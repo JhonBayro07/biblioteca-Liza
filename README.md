@@ -1,5 +1,10 @@
 # Sistema de Gestión de Biblioteca
 
+1-implementar-listado-y-registro-de-libros
+Proyecto para la EA3.
+
+- Issue #1: Listado de libros completado.
+
 Proyecto desarrollado en .NET 10 para la Evaluación Aplicativa N.º 3.
 
 ![CI](https://github.com/JhonBayro07/biblioteca-Liza/actions/workflows/ci.yml/badge.svg)
@@ -9,3 +14,4 @@ Proyecto desarrollado en .NET 10 para la Evaluación Aplicativa N.º 3.
 - Plazo de 15 días.
 - Multa de 2 soles por día de retraso.
 - Issue #1: Listado de libros implementado
+ main
