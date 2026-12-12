@@ -19,3 +19,4 @@ Proyecto desarrollado en .NET 10 para la Evaluación Aplicativa N.º 3.
 - Issue #2: Lógica de préstamos completada.
 - Issue #2: Lógica de préstamos implementada.
  main
+- Issue #3: Devoluciones y multas completadas.
