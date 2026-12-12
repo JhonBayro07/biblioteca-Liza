@@ -15,4 +15,7 @@ Proyecto desarrollado en .NET 10 para la Evaluación Aplicativa N.º 3.
 - Multa de 2 soles por día de retraso.
 - Issue #1: Listado de libros implementado
  main
+2-implementar-lógica-de-préstamos-y-límite-de-3-libros
 - Issue #2: Lógica de préstamos completada.
+- Issue #2: Lógica de préstamos implementada.
+ main
