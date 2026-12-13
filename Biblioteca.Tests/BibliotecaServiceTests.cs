@@ -7,93 +7,72 @@ namespace Biblioteca.Tests
     public class BibliotecaServiceTests
     {
         [Fact]
-        public void RegistrarPrestamo_SinEjemplares_RetornaFalse()
+        public void RF01_TituloVacio_Falla()
         {
-            var servicio = new BibliotecaService();
-            servicio.AgregarLibro(new Libro { Id = 1, Titulo = "Test", EjemplaresDisponibles = 0 });
-            Assert.False(servicio.RegistrarPrestamo(1, "Juan"));
+            var s = new BibliotecaService();
+            var res = s.RegistrarLibro(new Libro { Titulo = "", Autor = "A", EjemplaresDisponibles = 5 });
+            Assert.Equal("El título y el autor son obligatorios.", res);
         }
 
         [Fact]
-        public void RegistrarPrestamo_ConEjemplares_RetornaTrue()
+        public void RF01_MasDe50Ejemplares_Falla()
         {
-            var servicio = new BibliotecaService();
-            servicio.AgregarLibro(new Libro { Id = 1, Titulo = "Test", EjemplaresDisponibles = 1 });
-            Assert.True(servicio.RegistrarPrestamo(1, "Juan"));
+            var s = new BibliotecaService();
+            var res = s.RegistrarLibro(new Libro { Titulo = "Test", Autor = "A", EjemplaresDisponibles = 51 });
+            Assert.Equal("Los ejemplares deben ser entre 1 y 50.", res);
         }
 
         [Fact]
-        public void RegistrarPrestamo_CuartoPrestamo_RetornaFalse()
+        public void RF03_Prestamo_SinStock_Falla()
         {
-            var servicio = new BibliotecaService();
-            servicio.AgregarLibro(new Libro { Id = 1, Titulo = "Test", EjemplaresDisponibles = 5 });
-            servicio.RegistrarPrestamo(1, "Juan");
-            servicio.RegistrarPrestamo(1, "Juan");
-            servicio.RegistrarPrestamo(1, "Juan");
-            Assert.False(servicio.RegistrarPrestamo(1, "Juan"));
+            var s = new BibliotecaService();
+            s.RegistrarLibro(new Libro { Id = 1, Titulo = "Test", Autor = "A", EjemplaresDisponibles = 0 });
+            Assert.False(s.RegistrarPrestamo(1, "Juan", 5));
         }
 
         [Fact]
-        public void RegistrarPrestamo_LibroInexistente_RetornaFalse()
+        public void RF03_Prestamo_DiasInvalidos_Falla()
         {
-            var servicio = new BibliotecaService();
-            Assert.False(servicio.RegistrarPrestamo(99, "Juan"));
+            var s = new BibliotecaService();
+            s.RegistrarLibro(new Libro { Id = 1, Titulo = "Test", Autor = "A", EjemplaresDisponibles = 5 });
+            Assert.False(s.RegistrarPrestamo(1, "Juan", 15)); 
         }
 
         [Fact]
-        public void RegistrarDevolucion_SinRetraso_MultaCero()
+        public void RF03_Prestamo_CuartoPrestamo_Falla()
         {
-            var servicio = new BibliotecaService();
-            servicio.AgregarLibro(new Libro { Id = 1, Titulo = "Test", EjemplaresDisponibles = 1 });
-            var fechaPrestamo = new DateTime(2026, 1, 1);
-            servicio.RegistrarPrestamo(1, "Juan", fechaPrestamo);
-
-            var fechaDevolucion = fechaPrestamo.AddDays(14); 
-            decimal multa = servicio.RegistrarDevolucion(1, fechaDevolucion);
-
-            Assert.Equal(0, multa);
+            var s = new BibliotecaService();
+            s.RegistrarLibro(new Libro { Id = 1, Titulo = "Test", Autor = "A", EjemplaresDisponibles = 5 });
+            s.RegistrarPrestamo(1, "Juan", 5);
+            s.RegistrarPrestamo(1, "Juan", 5);
+            s.RegistrarPrestamo(1, "Juan", 5);
+            Assert.False(s.RegistrarPrestamo(1, "Juan", 5));
         }
 
         [Fact]
-        public void RegistrarDevolucion_Exactamente15Dias_MultaCero()
+        public void RF05_Devolucion_DevuelveStock()
         {
-            var servicio = new BibliotecaService();
-            servicio.AgregarLibro(new Libro { Id = 1, Titulo = "Test", EjemplaresDisponibles = 1 });
-            var fechaPrestamo = new DateTime(2026, 1, 1);
-            servicio.RegistrarPrestamo(1, "Juan", fechaPrestamo);
-
-            var fechaDevolucion = fechaPrestamo.AddDays(15); 
-            decimal multa = servicio.RegistrarDevolucion(1, fechaDevolucion);
-
-            Assert.Equal(0, multa);
+            var s = new BibliotecaService();
+            s.RegistrarLibro(new Libro { Id = 1, Titulo = "Test", Autor = "A", EjemplaresDisponibles = 1 });
+            s.RegistrarPrestamo(1, "Juan", 5);
+            s.RegistrarDevolucion(1);
+            Assert.Equal(1, s.ObtenerLibros()[0].EjemplaresDisponibles);
         }
 
         [Fact]
-        public void RegistrarDevolucion_Dia16_Multa2Soles()
+        public void RF06_SinRetraso_MultaCero()
         {
-            var servicio = new BibliotecaService();
-            servicio.AgregarLibro(new Libro { Id = 1, Titulo = "Test", EjemplaresDisponibles = 1 });
-            var fechaPrestamo = new DateTime(2026, 1, 1);
-            servicio.RegistrarPrestamo(1, "Juan", fechaPrestamo);
-
-            var fechaDevolucion = fechaPrestamo.AddDays(16); 
-            decimal multa = servicio.RegistrarDevolucion(1, fechaDevolucion);
-
-            Assert.Equal(2, multa);
+            var s = new BibliotecaService();
+            s.RegistrarLibro(new Libro { Id = 1, Titulo = "Test", Autor = "A", EjemplaresDisponibles = 1 });
+            s.RegistrarPrestamo(1, "Juan", 7);
+            Assert.Equal(0, s.RegistrarDevolucion(1));
         }
 
         [Fact]
-        public void RegistrarDevolucion_Dia20_Multa10Soles()
+        public void RF06_BuscarPrestamoInexistente_MultaCero()
         {
-            var servicio = new BibliotecaService();
-            servicio.AgregarLibro(new Libro { Id = 1, Titulo = "Test", EjemplaresDisponibles = 1 });
-            var fechaPrestamo = new DateTime(2026, 1, 1);
-            servicio.RegistrarPrestamo(1, "Juan", fechaPrestamo);
-
-            var fechaDevolucion = fechaPrestamo.AddDays(20); 
-            decimal multa = servicio.RegistrarDevolucion(1, fechaDevolucion);
-
-            Assert.Equal(10, multa);
+            var s = new BibliotecaService();
+            Assert.Equal(0, s.RegistrarDevolucion(99)); 
         }
     }
 }

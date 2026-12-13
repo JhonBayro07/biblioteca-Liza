@@ -1,22 +1,31 @@
 ﻿@model IEnumerable<Biblioteca.Web.Models.Libro>
 @{
-    ViewData["Title"] = "Préstamo";
+    ViewData["Title"] = "Nuevo Préstamo";
 }
 <h2>Registrar Préstamo</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
 <form method="post">
-    <div class="form-group">
-        <label>Nombre del Usuario:</label>
+    <div class="mb-3">
+        <label>Usuario:</label>
         <input type="text" name="usuario" class="form-control" required />
     </div>
-    <div class="form-group">
-        <label>Seleccione el libro:</label>
+    <div class="mb-3">
+        <label>Libro:</label>
         <select name="libroId" class="form-control">
-            @foreach (var libro in Model)
+            @foreach (var l in Model)
             {
-                <option value="@libro.Id">@libro.Titulo</option>
+                <option value="@l.Id">@l.Titulo (Stock: @l.EjemplaresDisponibles)</option>
             }
         </select>
     </div>
-    <br />
-    <button type="submit" class="btn btn-primary">Registrar Préstamo</button>
+    <div class="mb-3">
+        <label>Días de préstamo (1 a 14):</label>
+        <input type="number" name="diasPrestamo" class="form-control" min="1" max="14" required />
+    </div>
+    <button type="submit" class="btn btn-success">Prestar</button>
 </form>

@@ -1,0 +1,22 @@
+﻿@model IEnumerable<Biblioteca.Web.Models.Prestamo>
+@{
+    ViewData["Title"] = "Lista Préstamos";
+}
+<h2>Lista de Préstamos</h2>
+<table class="table table-bordered">
+    <thead>
+        <tr><th>ID</th><th>Usuario</th><th>Libro ID</th><th>Límite</th><th>Estado</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.Id</td>
+                <td>@p.Usuario</td>
+                <td>@p.LibroId</td>
+                <td>@p.FechaLimite.ToShortDateString()</td>
+                <td>@(p.FechaDevolucion == null ? "Activo" : "Devuelto")</td>
+            </tr>
+        }
+    </tbody>
+</table>

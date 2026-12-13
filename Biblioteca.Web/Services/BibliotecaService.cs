@@ -4,57 +4,85 @@ namespace Biblioteca.Web.Services
 {
     public class BibliotecaService
     {
-        private List<Libro> _libros = new();
-        private List<Prestamo> _prestamos = new();
+        private List<Libro> libros = new List<Libro>();
+        private List<Prestamo> prestamos = new List<Prestamo>();
 
-        public void AgregarLibro(Libro libro) => _libros.Add(libro);
+        public List<Libro> ObtenerLibros() { return libros; }
+        public List<Prestamo> ObtenerPrestamos() { return prestamos; }
 
-        public List<Libro> ObtenerLibros() => _libros;
-        public List<Prestamo> ObtenerPrestamos() => _prestamos;
-
-        public bool RegistrarPrestamo(int libroId, string usuario, DateTime fechaPrestamo)
+        public string RegistrarLibro(Libro libro)
         {
-            var libro = _libros.FirstOrDefault(l => l.Id == libroId);
+            if (string.IsNullOrEmpty(libro.Titulo) || string.IsNullOrEmpty(libro.Autor))
+                return "El título y el autor son obligatorios.";
 
-            if (libro == null || libro.EjemplaresDisponibles <= 0) return false;
+            if (libro.EjemplaresDisponibles < 1 || libro.EjemplaresDisponibles > 50)
+                return "Los ejemplares deben ser entre 1 y 50.";
 
-            int prestamosActivos = _prestamos.Count(p => p.Usuario == usuario && p.FechaDevolucion == null);
-            if (prestamosActivos >= 3) return false;
-
-            _prestamos.Add(new Prestamo
+            foreach (var l in libros)
             {
-                Id = _prestamos.Count + 1,
-                LibroId = libroId,
-                Usuario = usuario,
-                FechaPrestamo = fechaPrestamo
-            });
+                if (l.Titulo.ToLower() == libro.Titulo.ToLower())
+                    return "No se permite un título duplicado.";
+            }
 
-            libro.EjemplaresDisponibles--;
+            libro.Id = libros.Count + 1;
+            libros.Add(libro);
+            return "OK";
+        }
+
+        public bool RegistrarPrestamo(int libroId, string usuario, int diasPrestamo)
+        {
+            if (diasPrestamo < 1 || diasPrestamo > 14) return false;
+
+            Libro libroEncontrado = null;
+            foreach (var l in libros)
+            {
+                if (l.Id == libroId) libroEncontrado = l;
+            }
+            if (libroEncontrado == null || libroEncontrado.EjemplaresDisponibles == 0) return false;
+
+            int prestamosActivos = 0;
+            foreach (var p in prestamos)
+            {
+                if (p.Usuario == usuario && p.FechaDevolucion == null) prestamosActivos++;
+            }
+            if (prestamosActivos >= 3) return false; 
+
+            Prestamo nuevo = new Prestamo();
+            nuevo.Id = prestamos.Count + 1;
+            nuevo.LibroId = libroId;
+            nuevo.Usuario = usuario;
+            nuevo.FechaPrestamo = DateTime.Today;
+            nuevo.FechaLimite = DateTime.Today.AddDays(diasPrestamo);
+
+            prestamos.Add(nuevo);
+            libroEncontrado.EjemplaresDisponibles--; 
             return true;
         }
 
-        public bool RegistrarPrestamo(int libroId, string usuario) => RegistrarPrestamo(libroId, usuario, DateTime.Now);
-
-        public decimal RegistrarDevolucion(int prestamoId, DateTime fechaDevolucion)
+        public decimal RegistrarDevolucion(int prestamoId)
         {
-            var prestamo = _prestamos.FirstOrDefault(p => p.Id == prestamoId);
-            if (prestamo == null || prestamo.FechaDevolucion != null) return 0;
-
-            prestamo.FechaDevolucion = fechaDevolucion;
-            var libro = _libros.First(l => l.Id == prestamo.LibroId);
-            libro.EjemplaresDisponibles++;
-
-            var diasPrestado = (fechaDevolucion - prestamo.FechaPrestamo).Days;
-
-            if (diasPrestado > 15)
+            Prestamo p = null;
+            foreach (var item in prestamos)
             {
-                int diasRetraso = diasPrestado - 15;
-                return diasRetraso * 2;
+                if (item.Id == prestamoId) p = item;
+            }
+
+            if (p == null || p.FechaDevolucion != null) return 0; 
+
+            p.FechaDevolucion = DateTime.Today;
+
+            foreach (var l in libros)
+            {
+                if (l.Id == p.LibroId) l.EjemplaresDisponibles++;
+            }
+
+            if (DateTime.Today > p.FechaLimite)
+            {
+                int diasRetraso = (DateTime.Today - p.FechaLimite).Days;
+                return diasRetraso * 1.50m;
             }
 
             return 0;
         }
-
-        public decimal RegistrarDevolucion(int prestamoId) => RegistrarDevolucion(prestamoId, DateTime.Now);
     }
 }
