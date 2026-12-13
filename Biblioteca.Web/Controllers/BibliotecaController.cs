@@ -6,37 +6,75 @@ namespace Biblioteca.Web.Controllers
 {
     public class BibliotecaController : Controller
     {
-        private static BibliotecaService _servicio = new BibliotecaService();
+        private static BibliotecaService servicio = new BibliotecaService();
 
         public BibliotecaController()
         {
-            if (_servicio.ObtenerLibros().Count == 0)
+            if (servicio.ObtenerLibros().Count == 0)
             {
-                _servicio.AgregarLibro(new Libro { Id = 1, Titulo = "Cien Años de Soledad", Autor = "Gabo", EjemplaresDisponibles = 2 });
-                _servicio.AgregarLibro(new Libro { Id = 2, Titulo = "El Principito", Autor = "Antoine", EjemplaresDisponibles = 1 });
-                _servicio.AgregarLibro(new Libro { Id = 3, Titulo = "Don Quijote", Autor = "Cervantes", EjemplaresDisponibles = 0 });
+                Libro l1 = new Libro { Titulo = "Cien Años de Soledad", Autor = "Gabo", EjemplaresDisponibles = 2 };
+                Libro l2 = new Libro { Titulo = "El Principito", Autor = "Antoine", EjemplaresDisponibles = 1 };
+                servicio.RegistrarLibro(l1);
+                servicio.RegistrarLibro(l2);
             }
         }
 
-        public IActionResult Index() => View(_servicio.ObtenerLibros());
-
-        [HttpGet]
-        public IActionResult RegistrarPrestamo() => View(_servicio.ObtenerLibros().Where(l => l.EjemplaresDisponibles > 0).ToList());
-
-        [HttpPost]
-        public IActionResult RegistrarPrestamo(int libroId, string usuario)
+        public IActionResult Index()
         {
-            _servicio.RegistrarPrestamo(libroId, usuario);
-            return RedirectToAction("Index");
+            return View(servicio.ObtenerLibros());
         }
 
         [HttpGet]
-        public IActionResult Devolucion() => View(_servicio.ObtenerPrestamos().Where(p => p.FechaDevolucion == null).ToList());
+        public IActionResult CrearLibro()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult CrearLibro(Libro libro)
+        {
+            string resultado = servicio.RegistrarLibro(libro);
+            if (resultado == "OK")
+            {
+                return RedirectToAction("Index");
+            }
+            ViewBag.Error = resultado;
+            return View(libro);
+        }
+
+        [HttpGet]
+        public IActionResult RegistrarPrestamo()
+        {
+            return View(servicio.ObtenerLibros());
+        }
+
+        [HttpPost]
+        public IActionResult RegistrarPrestamo(int libroId, string usuario, int diasPrestamo)
+        {
+            bool exito = servicio.RegistrarPrestamo(libroId, usuario, diasPrestamo);
+            if (exito)
+            {
+                return RedirectToAction("ListarPrestamos");
+            }
+            ViewBag.Error = "No se pudo registrar el préstamo. Verifique el stock, sus 3 préstamos activos o los días (1-14).";
+            return View(servicio.ObtenerLibros());
+        }
+
+        public IActionResult ListarPrestamos()
+        {
+            return View(servicio.ObtenerPrestamos());
+        }
+
+        [HttpGet]
+        public IActionResult Devolucion()
+        {
+            return View(servicio.ObtenerPrestamos());
+        }
 
         [HttpPost]
         public IActionResult Devolucion(int prestamoId)
         {
-            decimal multa = _servicio.RegistrarDevolucion(prestamoId);
+            decimal multa = servicio.RegistrarDevolucion(prestamoId);
             ViewBag.Multa = multa;
             return View("ResultadoDevolucion");
         }

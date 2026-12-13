@@ -4,15 +4,17 @@
 }
 <h2>Registrar Devolución</h2>
 <form method="post">
-    <div class="form-group">
+    <div class="mb-3">
         <label>Seleccione el préstamo a devolver:</label>
         <select name="prestamoId" class="form-control">
             @foreach (var p in Model)
             {
-                <option value="@p.Id">Préstamo #@p.Id - Libro ID: @p.LibroId (@p.Usuario)</option>
+                if (p.FechaDevolucion == null)
+                {
+                    <option value="@p.Id">Préstamo #@p.Id - @p.Usuario</option>
+                }
             }
         </select>
     </div>
-    <br />
-    <button type="submit" class="btn btn-danger">Procesar Devolución</button>
+    <button type="submit" class="btn btn-warning">Procesar Devolución</button>
 </form>

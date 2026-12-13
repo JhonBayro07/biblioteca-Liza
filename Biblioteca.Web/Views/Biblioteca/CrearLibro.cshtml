@@ -1,0 +1,25 @@
+﻿@{
+    ViewData["Title"] = "Nuevo Libro";
+}
+<h2>Registrar Libro</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<form method="post">
+    <div class="mb-3">
+        <label>Título:</label>
+        <input type="text" name="Titulo" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label>Autor:</label>
+        <input type="text" name="Autor" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label>Ejemplares (1 a 50):</label>
+        <input type="number" name="EjemplaresDisponibles" class="form-control" min="1" max="50" required />
+    </div>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</form>
